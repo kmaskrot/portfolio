@@ -1,0 +1,46 @@
+services:
+    workspace:
+        depends_on:
+            -   mariadb
+        build:
+            context: .
+        volumes:
+            - ./:/var/www/portfolio
+        environment:
+            DB_HOST: ${DB_HOST}
+            DB_PORT: ${DB_PORT}
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
+        expose:
+            - "9000"
+        networks:
+            - portfolio
+    nginx:
+        image: nginx:1.27-alpine
+        ports:
+            - "8087:80"
+        volumes:
+            - ./nginx/conf.d:/etc/nginx/conf.d
+            - .:/var/www/portfolio
+        depends_on:
+            - workspace
+        networks:
+        - portfolio
+    mariadb:
+        image: mariadb:latest
+        environment:
+            MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+            MARIADB_DATABASE: ${DB_DATABASE}
+            MARIADB_USER: ${DB_USERNAME}
+            MARIADB_PASSWORD: ${DB_PASSWORD}
+        #        volumes:
+        #            - mariadbdata:/var/lib/mysql
+        networks:
+            - portfolio
+        ports:
+            - "3307:3306"
+
+networks:
+    portfolio:
+        driver: bridge
